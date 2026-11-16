@@ -33,11 +33,18 @@ python -m venv .venv && source .venv/bin/activate     # Linux/macOS
 # 2. Dépendances
 pip install -r requirements.txt
 
-# 3. Vérification
+# 3. Kernel Jupyter = ton venv (une fois par repo, venv activé)
+python -m ipykernel install --user --name m1-b1 --display-name "Python (M1-B1)"
+#    puis dans Jupyter / VS Code / PyCharm : choisis le kernel « Python (M1-B1) »
+
+# 4. Vérification
 python src/train.py --help     # → doit afficher l'usage du script
 ```
 
-Si ces commandes marchent, ton poste est prêt.
+Si ces commandes marchent, ton poste est prêt. Dans le notebook, vérifie que
+`import sys; print(sys.executable)` affiche un chemin dans `.venv/` : sinon,
+le notebook tourne sur un autre Python que celui où tu as installé les
+dépendances.
 
 ---
 
@@ -127,10 +134,13 @@ Tu les obtiens sans travail supplémentaire.
 
 1. Relis le mini-cours correspondant à ta tâche (cf.
    [`./ressources/README.md`](./ressources/README.md)).
-2. Vérifie ton split avec **2 runs successifs** : mêmes shapes, mêmes
+2. `ModuleNotFoundError` ou mauvaise version d'une lib **dans le notebook**
+   alors que `pip list` est bon dans le terminal → le kernel n'est pas celui
+   du venv : refais l'étape 3 du Démarrage et change de kernel.
+3. Vérifie ton split avec **2 runs successifs** : mêmes shapes, mêmes
    contenus → reproductibilité OK.
-3. Compare tes métriques à celles de la baseline `pyrenex-risk-v1` :
+4. Compare tes métriques à celles de la baseline `pyrenex-risk-v1` :
    un écart énorme = relis ton preprocessing.
-4. Demande de l'aide, **à l'oral ou par écrit** dans le fil Discord du brief :
+5. Demande de l'aide, **à l'oral ou par écrit** dans le fil Discord du brief :
    les deux se valent. Par écrit, colle la commande lancée et le message
    d'erreur complet.

@@ -1,12 +1,11 @@
 # Expériences — M1-B1 Pyrenex Crédit (Lending Club)
 
-> Trace tes runs au fur et à mesure. Format imposé : un bloc par run, avec
-> date, modèle, hyperparams, métriques **test interne uniquement**, verdict.
+> Trace tes runs au fur et à mesure. Format : un bloc par run, avec
+> modèle, hyperparamètres, score sur le **test interne uniquement**, temps
+> d'entraînement, verdict d'une ligne (la date est facultative).
 > Commit à chaque run final (pas à chaque essai jetable).
 >
-> ⚠️ **Règle d'or — comparabilité.** Le holdout **n'apparaît jamais** dans les
-> blocs `exp_NNN`. Il sort **une seule fois**, pour le modèle retenu, dans
-> la section finale en bas de fichier. Cf. mini-cours 04.
+> ⚠️ **Règle d'or — comparabilité.** Aucun score holdout dans les blocs `exp_NNN` ; la section finale « holdout » de `experiments.md` est remplie une seule fois, en tâche 5. Cf. mini-cours 04.
 
 ---
 
@@ -48,9 +47,9 @@
 
 ## 🏁 Évaluation finale sur holdout (modèle retenu)
 
-> **À remplir une seule fois**, à la tâche 5 du brief, **après** avoir choisi
-> ton modèle retenu parmi les `exp_NNN` ci-dessus. Le holdout n'est consulté
-> qu'ici.
+> **À remplir une seule fois**, à la tâche 5 du brief, avec la sortie de
+> l'appel unique `python src/evaluate.py --update-meta`, **après** avoir
+> choisi et promu ton modèle retenu parmi les `exp_NNN` ci-dessus.
 
 - **Date** : YYYY-MM-DD HH:MM
 - **Expérience retenue** : exp_NNN

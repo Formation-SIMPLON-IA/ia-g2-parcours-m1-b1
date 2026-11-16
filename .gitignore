@@ -32,6 +32,7 @@ data/*.tsv
 # Modèles : models/*.joblib et models/*.json sont des livrables, ils sont committés
 # Candidats intermédiaires écrits par train.py : seul le modèle retenu est committé
 models/pyrenex_risk_v2_*.joblib
+models/pyrenex_risk_v2_*.json
 models/*.pkl
 models/*.h5
 !models/.gitkeep

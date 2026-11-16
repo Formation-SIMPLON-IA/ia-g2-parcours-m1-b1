@@ -23,7 +23,7 @@ fichiers à la **racine de ce repo** que tu as créé via « Use this template �
 
 > 💡 **Tu n'es pas obligé·e de lire les mini-cours en amont.** Chacun est conçu
 > pour être consulté **au moment où tu en as besoin**, pendant la tâche
-> correspondante. Lecture + exercice guidé en ~15-20 min chacun.
+> correspondante : va directement à la section utile.
 
 ---
 
@@ -32,7 +32,7 @@ fichiers à la **racine de ce repo** que tu as créé via « Use this template �
 Ce dossier `ressources/` est livré dans le **repo template GitHub**
 [`Formation-SIMPLON-IA/ia-g2-parcours-m1-b1`](https://github.com/Formation-SIMPLON-IA/ia-g2-parcours-m1-b1).
 Si tu lis ce fichier, c'est que tu as déjà cliqué sur **« Use this template »**
-et cloné ton repo perso `M1-B1-scoring-<prénom>`. Pour l'installation et le
+et cloné ton repo perso `M1-B1-scoring-<prenom>`. Pour l'installation et le
 démarrage, cf. le [`README.md`](../README.md) à la racine du
 repo.
 
@@ -53,22 +53,22 @@ repo.
 - **Au moins 2 jeux d'hyperparamètres** testés sur RandomForest, comparés
 - Des **métriques pertinentes pour classification déséquilibrée** : F1 macro,
   ROC-AUC, matrice de confusion
-- Un **`experiments.md`** (ou `mlruns/` si MLflow) qui trace tes runs
+- Un **`experiments.md`** qui trace tes runs (MLflow reste possible en plus, non livré)
 - Un **modèle persisté** `models/pyrenex_risk_v2.joblib` + métadonnées JSON,
   **tous deux committés dans `main`** (le brief suivant recharge ce modèle)
 - Un **`verdict.md`** d'1 page : doit-on remplacer la baseline ? Pourquoi ?
-- Un **repo GitHub** `M1-B1-scoring-<prénom>` avec ≥ 3 commits propres
+- Un **repo GitHub** `M1-B1-scoring-<prenom>` avec ≥ 3 commits propres
   (`feat(eda): ...`, `feat(training): ...`, `docs(verdict): ...`)
 
-- Les **3 preuves** dans le README du repo (tableau de métriques, sortie du
+- Les **3 preuves** dans le README du repo (tableau de métriques baseline 2017 contre v2, sortie du
   contract test, taille + sha256 du modèle)
 
 → Compétences visées : **C5 niveaux 1 et 2** (reproduire une démarche
 d'entraînement sur un nouveau dataset, puis l'adapter).
 
 → ⭐ **Mission étoile optionnelle** : si le tronc est solide, ajoute
-soit un Gradient Boosting + SHAP, soit un fine-tuning léger d'un SLM sur
-le champ `purpose`. **Non évaluée.**
+soit un Gradient Boosting + SHAP, soit un SLM léger (embedding DistilBERT du
+champ `purpose` ajouté à tes features). **Non évaluée.**
 
 ---
 

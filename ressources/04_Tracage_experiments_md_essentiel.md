@@ -1,7 +1,7 @@
 # Traçage d'expérimentations — `experiments.md` (et MLflow en bonus) — Mini-cours
 
 > Brief associé : M1-B1
-> Durée de lecture + pratique : ~30 min
+> Lecture juste-à-temps : va à la section utile.
 > Pré-requis : avoir entraîné au moins 1 modèle.
 
 ## Pourquoi cette techno ?
@@ -17,7 +17,7 @@ Tracer une expérimentation = consigner par run :
 - **Combien** : métriques (F1, ROC-AUC, temps, taille du modèle)
 - **Verdict** : retenu / écarté + raison courte
 
-Deux options pour le brief M1-B1 :
+Deux options pour tracer tes runs en M1-B1 (seul `experiments.md` est livré ; MLflow est un plus non livré) :
 
 | Outil | Quand l'utiliser ? |
 |---|---|
@@ -33,6 +33,8 @@ multi-équipes apparaît.
 > 1. **Reproductibilité** — *si un run n'est pas reproductible, il ne compte pas.*
 > 2. **Décision** — *un run sans verdict (retenu / écarté + pourquoi) est un log inutile.*
 > 3. **Comparabilité** — *deux runs ne se comparent que sur même split, même version du dataset, même métrique de référence.* Sinon : pommes vs poires.
+>
+> **Règle holdout, identique dans le brief et le README** : Aucun score holdout dans les blocs `exp_NNN` ; la section finale « holdout » de `experiments.md` est remplie une seule fois, en tâche 5.
 >
 > **Niveau M1-B1 attendu** : 2 à 5 runs **bien documentés** suffisent. On
 > juge sur la **qualité de justification**, pas sur le volume.
@@ -82,8 +84,7 @@ multi-équipes apparaît.
 - **Split** : test_size=..., stratify=..., random_state=42
 - **Hyperparamètres** : <liste exhaustive et copiable>
 - **Pré-traitement** : <transformations + où elles sont `fit`>
-- **Métriques (test)** : F1 macro, F1 minoritaire, ROC-AUC, recall minoritaire
-- **Métriques (holdout)** : à remplir uniquement à la toute fin
+- **Métriques (test interne)** : F1 macro, F1 minoritaire, ROC-AUC, recall minoritaire
 - **Temps d'entraînement** : X.X s
 - **Verdict** : ✅ retenu / ⛔ écarté — <raison courte argumentée>
 ````
@@ -111,7 +112,6 @@ multi-équipes apparaît.
   - F1 défaut : 0.182
   - ROC-AUC : 0.703
   - Recall défaut : 0.142
-- **Métriques (holdout)** : F1 macro 0.598, F1 défaut 0.175
 - **Temps d'entraînement** : 12.4 s
 - **Verdict** : ⛔ écarté — F1 défaut trop bas, modèle qui prédit majoritairement la classe 0.
 
@@ -127,10 +127,13 @@ multi-équipes apparaît.
   - F1 défaut : 0.491
   - ROC-AUC : 0.741
   - Recall défaut : 0.612
-- **Métriques (holdout)** : F1 macro 0.701, F1 défaut 0.485
 - **Temps d'entraînement** : 38.1 s
 - **Verdict** : ✅ retenu — recall défaut multiplié par 4 vs exp_001, F1 macro
   +10 pts, au prix de précision défaut 0.38 → 0.41. Trade-off explicité au client.
+
+## Évaluation finale sur holdout (modèle retenu, remplie une seule fois en tâche 5)
+
+- **Métriques** : F1 macro, ROC-AUC, matrice de confusion (sortie de `python src/evaluate.py --update-meta`)
 ```
 
 → Te suffit. Diff GitHub propre, lisible en 30 secondes.
@@ -174,11 +177,11 @@ Puis `mlflow ui` lance la UI web sur `http://localhost:5000`.
 2. **Remplis chaque champ avec TES vraies valeurs** (métriques exactes,
    pas approximatives).
 3. Pour chaque run, rédige **un verdict d'une ligne** : retenu ou écarté +
-   pourquoi.
+   pourquoi. Ne mets aucun score holdout dans ces blocs.
 4. Commit dans Git avec un message du type
    `docs(experiments): add exp_001 and exp_002 with verdicts`.
 5. **Mission bonus** : essaie MLflow sur un 3ᵉ run. Compare la lisibilité
-   en équipe : tu préfères quoi pour ton contexte (solo vs équipe) ?
+   en équipe : tu préfères quoi pour ton contexte (seul·e ou en équipe) ?
 
 **Solution attendue (point 3)** : un verdict de la forme
 *« retenu — meilleur F1 macro de la session, recall défaut acceptable
@@ -215,7 +218,8 @@ Puis `mlflow ui` lance la UI web sur `http://localhost:5000`.
 ## Vérification (checklist apprenant)
 
 - [ ] Mon `experiments.md` contient **au moins 2 runs** documentés
-  - [ ] Chaque run a : date, modèle, hyperparams, métriques, verdict
+  - [ ] Chaque run a : modèle, hyperparams, score sur le test interne, temps d'entraînement, verdict d'une ligne
   - [ ] Mes hyperparams sont copiables-collables pour reproduire le run
+  - [ ] Aucun score holdout dans les blocs `exp_NNN` ; la section finale « holdout » n'est remplie qu'une fois, en tâche 5
   - [ ] J'ai commité `experiments.md` dans Git avec un message explicite
   - [ ] Je peux montrer ce fichier à un collègue qui décide en 2 minutes

@@ -23,7 +23,7 @@ ipykernel==6.29.5
 # Mission étoile ⭐ optionnelle — décommente selon ton choix
 # Variante A (Gradient Boosting + SHAP) :
 # shap==0.46.0
-# Variante B (Fine-tuning SLM) :
+# Variante B (SLM léger : embedding DistilBERT du champ purpose) :
 # transformers==4.46.0
 # torch==2.5.0
 # peft==0.13.0

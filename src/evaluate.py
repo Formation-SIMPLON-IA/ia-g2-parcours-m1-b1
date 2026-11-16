@@ -7,7 +7,8 @@ Usage:
 
 The `--update-meta` flag writes `metrics_holdout` into the JSON adjacent to
 the model (same stem). This is the **only** moment the holdout score is
-persisted into the metadata.
+persisted into the metadata. Run it exactly once (brief task 5), on the model
+promoted at the end of task 4.
 """
 from __future__ import annotations
 

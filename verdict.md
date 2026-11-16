@@ -14,13 +14,15 @@ critères d'évaluation.)
 
 ## Verdict chiffré — capacité de tri
 
-| Métrique | Baseline 2017 (Pyrenex-risk-v1) | Modèle retenu (v2) | Variation |
+| Métrique | baseline 2017 (test 2017, chiffres de son README) | v2 (holdout) | Variation |
 |---|---|---|---|
-| F1 macro (holdout) | … | … | … |
-| F1 défaut | … | … | … |
+| F1 macro | … | … | … |
 | ROC-AUC | … | … | … |
-| Recall défaut | … | … | … |
+| Rappel défaut | … | … | … |
 | Précision défaut | … | … | … |
+
+Les deux jeux diffèrent : la comparaison est indicative, dis-le dans ton
+verdict. Écris « n.d. » si une métrique n'existe pas dans le README baseline.
 
 **Configuration retenue** : (rappel des hyperparamètres principaux)
 
@@ -30,7 +32,7 @@ il vient du test interne, pas du holdout.)
 
 ## Verdict chiffré — combien ça coûte (facultatif)
 
-> Section facultative, non évaluée : à remplir seulement s'il te reste du temps.
+> Facultatif, non évalué.
 > Tes hypothèses de coût, écrites noir sur blanc. Elles se dérivent du dossier
 > (`loan_amnt`, `installment`, `term`), elles ne tombent pas du ciel :
 >
@@ -55,7 +57,8 @@ qu'est-ce que j'en conclus ?
 
 ## Trade-off explicité au métier
 
-(2-3 phrases, en dossiers (et en euros si tu as rempli le tableau des coûts), pas en points de F1. Qu'est-ce que le
+(2-3 phrases, en nombre de dossiers (et en euros si tu as rempli le tableau des
+coûts), pas en points de F1. Qu'est-ce que le
 client gagne ? Qu'est-ce qu'il perd ? Combien de fausses alertes par défaut
 rattrapé, et qui les instruit ?)
 

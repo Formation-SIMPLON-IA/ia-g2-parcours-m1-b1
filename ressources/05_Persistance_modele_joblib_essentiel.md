@@ -1,8 +1,8 @@
 # Persistance de modèle avec joblib + métadonnées — Mini-cours
 
 > Brief associé : M1-B1
-> Durée de lecture + pratique : ~35 min
-> Pré-requis : modèle entraîné qui passe l'évaluation, prêt à être livré.
+> Lecture juste-à-temps : va à la section utile.
+> Pré-requis : modèle retenu à la fin de la tâche 4 et promu à `models/pyrenex_risk_v2.joblib`.
 
 ## Pourquoi cette techno ?
 
@@ -95,31 +95,36 @@ ajouter au fil de la rigueur exigée par le contexte.
 
 ### Convention métadonnées complète (recommandée en M1, exigée en M5)
 
+Forme réelle écrite par `src/train.py` (les valeurs ci-dessous sont des exemples ; `feature_columns` est un dictionnaire à deux sous-clés `numeric` et `categorical`, pas une liste) :
+
 ```json
 {
   "model_name": "pyrenex_risk_v2",
   "model_version": "v2.0.0",
-  "created_at": "2025-01-15T16:42:00Z",
-  "created_by": "<prenom> <nom>",
+  "config_name": "balanced",
+  "created_at": "2025-01-15T16:42:00+00:00",
   "sklearn_version": "1.5.1",
   "python_version": "3.11.9",
   "dataset_sha256": "a3f9b8...",
-  "dataset_n_rows": 24000,
   "hyperparameters": {
     "n_estimators": 200,
     "max_depth": 10,
     "class_weight": "balanced",
     "random_state": 42
   },
-  "metrics_holdout": {
-    "f1_macro": 0.701,
-    "f1_default": 0.485,
-    "roc_auc": 0.741,
-    "recall_default": 0.612
+  "metrics_test_internal": {"f1_macro": 0.61, "roc_auc": 0.744},
+  "feature_columns": {
+    "numeric": ["loan_amnt", "int_rate", "..."],
+    "categorical": ["term", "grade", "..."]
   },
-  "feature_columns": ["loan_amnt", "term", "int_rate", "..."],
-  "target_column": "loan_status",
-  "target_mapping": {"Fully Paid": 0, "Charged Off": 1}
+  "target": {"column": "loan_status", "mapping": {"Fully Paid": 0, "Charged Off": 1}},
+  "metrics_holdout": {
+    "f1_macro": 0.61,
+    "f1_default": 0.44,
+    "roc_auc": 0.737,
+    "recall_default": 0.65,
+    "confusion_matrix": [[0, 0], [0, 0]]
+  }
 }
 ```
 
@@ -141,9 +146,9 @@ import sklearn
 
 def persist_model(
     pipeline,                # scikit-learn Pipeline complet (preprocess + classifier)
-    metrics: dict[str, float],
+    metrics: dict[str, float],      # scores du test interne, PAS du holdout
     hyperparams: dict,
-    feature_columns: list[str],
+    feature_columns: dict[str, list[str]],  # {"numeric": [...], "categorical": [...]}
     dataset_path: Path,
     output_dir: Path,
     model_version: str = "v2.0.0",
@@ -168,9 +173,11 @@ def persist_model(
         "python_version": platform.python_version(),
         "dataset_sha256": dataset_sha256,
         "hyperparameters": hyperparams,
-        "metrics_holdout": metrics,
+        "metrics_test_internal": metrics,
         "feature_columns": feature_columns,
     }
+    # `metrics_holdout` n'est PAS écrite ici : elle l'est une seule fois, par
+    # `python src/evaluate.py --update-meta` (tâche 5).
     meta_path.write_text(json.dumps(metadata, indent=2), encoding="utf-8")
 
     return model_path, meta_path
@@ -242,26 +249,28 @@ finale.
 **Workflow concret** (squelette M1-B1 fourni) :
 
 ```bash
-# 1. À chaque run de comparaison (étapes 3-4 du brief — tâches "tronquer / tuner")
-python src/train.py --config balanced   # produit .joblib + .json avec metrics_test_internal
-python src/train.py --config tuned      # idem, écrit metrics_test_internal
+# 1. Tâche 4 : à chaque run de comparaison (valeurs de --config : celles de CONFIGS dans src/train.py)
+python src/train.py --config default    # écrit models/pyrenex_risk_v2_default.joblib + .json (metrics_test_internal)
+python src/train.py --config balanced   # écrit models/pyrenex_risk_v2_balanced.joblib + .json
 
-# 2. UNE fois — quand tu as choisi le modèle final, étape 5 du brief
-python src/evaluate.py \
-    --model models/pyrenex_risk_v2.joblib \
-    --data data/lending_club_holdout.csv \
-    --update-meta                       # PATCH le .json en ajoutant metrics_holdout
+# 2. Fin de tâche 4 : promotion du modèle retenu (ici : balanced) vers les noms canoniques
+cp models/pyrenex_risk_v2_balanced.joblib models/pyrenex_risk_v2.joblib
+cp models/pyrenex_risk_v2_balanced.json models/pyrenex_risk_v2.json
+
+# 3. Tâche 5 : UN SEUL appel, sur le modèle promu (valeurs par défaut de --model et --data)
+python src/evaluate.py --update-meta    # PATCH le .json en ajoutant metrics_holdout
 ```
 
 `--update-meta` **ajoute** la clé `metrics_holdout` sans toucher au reste
 du json (les autres clés survivent intactes). C'est ce json enrichi qui
 sera servi par `/info` en M1-B2.
 
-> ⚠️ **À ne pas oublier** : sans `--update-meta`, ton json final n'aura
-> pas `metrics_holdout` et **M1-B2 cassera** au runtime (`KeyError` dans
-> `/info`). Si tu vois ce symptôme en M1-B2, retourne lancer
-> `evaluate.py --update-meta` sur ton repo M1-B1 et re-pousse le json
-> mis à jour.
+> ⚠️ **À ne pas oublier** : sans `--update-meta` dans l'appel unique de la
+> tâche 5, ton json final n'aura pas `metrics_holdout` et **M1-B2 cassera** au
+> runtime (`KeyError` dans `/info`). Si tu vois ce symptôme en M1-B2, c'est que
+> cet appel n'a pas écrit la clé (le message d'erreur le dit) : corrige la
+> cause dans ton repo M1-B1, relance-le une fois sur le même modèle et
+> re-pousse le json mis à jour.
 
 ### Format de livraison final attendu
 
@@ -271,23 +280,24 @@ telle quelle par l'API M1-B2) :
 ```text
 models/
 ├── pyrenex_risk_v2.joblib        # modèle persisté (Pipeline complet, compress=3)
-├── pyrenex_risk_v2.json          # métadonnées (5 clés obligatoires + recommandées,
-│                                 # dont metrics_holdout patché par evaluate.py)
-└── README.md                     # facultatif : comment recharger en 3 lignes
+└── pyrenex_risk_v2.json          # métadonnées (5 clés obligatoires + recommandées,
+                                  # dont metrics_holdout patché par evaluate.py)
 ```
 
 Le `requirements.txt` du repo fige les versions de libs — il vit à la
 racine du repo, pas dans `models/`. Tag git `v2.0.0` sur le commit qui
-publie ce dossier **après** le `--update-meta` (sinon tu tagges un json
+publie ce dossier **après** l'appel unique de la tâche 5 (`--update-meta`) (sinon tu tagges un json
 incomplet). Voilà ce qui rentre dans la pipeline M5.
 
 ## Exercice guidé
 
-À partir de ton meilleur modèle (`exp_002` ou suivant) :
+À partir de ton meilleur modèle (`exp_002` ou suivant), déjà promu à la fin
+de la tâche 4 :
 
-1. **Persiste-le** avec `persist_model(...)` ci-dessus. Vérifie la taille
-   du `.joblib` (`compress=3` doit te donner < 10 Mo pour un RF de 200
-   arbres).
+1. **Vérifie le Pipeline persisté** par `src/train.py` (`persist_model(...)`
+   ci-dessus montre le même geste) : `models/pyrenex_risk_v2.joblib` existe,
+   `joblib.load` rend un `Pipeline`, et sa taille est de quelques Mo
+   (`compress=3`).
 2. **Lance le contract test** dans un script séparé (`contract_test.py`) —
    **pas dans ton notebook**. Utilise `contract_test_model(...)` ci-dessus
    en lui passant `expected_first_proba` capturé depuis ton notebook
@@ -295,14 +305,9 @@ incomplet). Voilà ce qui rentre dans la pipeline M5.
    que ton `.joblib` est **livrable**, pas juste rechargeable.
 3. **Ouvre le `.json`** et vérifie que toutes les clés sont remplies. Aucune
    valeur ne doit être `null` (sauf si justifié).
-4. **Patche `metrics_holdout`** une fois ton verdict final décidé :
-   ```bash
-   python src/evaluate.py \
-       --model models/pyrenex_risk_v2.joblib \
-       --data data/lending_club_holdout.csv \
-       --update-meta
-   ```
-   Ré-ouvre le `.json` : les **5 clés obligatoires** sont toutes là, dont
+4. **Vérifie `metrics_holdout`**, écrite par l'appel unique de la tâche 5
+   (`python src/evaluate.py --update-meta`, à ne pas relancer). Ré-ouvre le
+   `.json` : les **5 clés obligatoires** sont toutes là, dont
    `metrics_holdout` non vide. Si une clé manque, ton M1-B2 cassera.
 5. **Commit dans Git, dans `main`**, les 2 fichiers (`.joblib` + `.json`
    post-patch), avec un message `feat(model): persist pyrenex_risk_v2 with metadata`.
@@ -333,7 +338,7 @@ différente entre dump et load, ou jeu de features réordonné silencieusement.
 | Ne pas committer le `.joblib` et le `.json` (rester en local) | Le repo rendu ne contient pas le modèle : M1-B2 ne peut pas le recharger |
 | Commiter un `.joblib` > 100 Mo dans Git | Git refuse / clone lent — utiliser Git LFS, ou stocker hors Git (S3 en M5) |
 | Métadonnées dans le notebook seulement | Information perdue dès qu'on quitte le notebook |
-| Oublier de lancer `evaluate.py --update-meta` après le verdict | `metrics_holdout` absent du json → `KeyError` au démarrage de l'API M1-B2 |
+| Oublier `--update-meta` dans l'appel de la tâche 5 | `metrics_holdout` absent du json → `KeyError` au démarrage de l'API M1-B2 |
 | Écrire `metrics_holdout` dès `train.py` (avant le verdict final) | Cherry-picking sur le holdout : la métrique annoncée au client est biaisée — règle d'or *comparabilité* violée |
 
 ### Symptôme → cause probable
@@ -345,7 +350,7 @@ différente entre dump et load, ou jeu de features réordonné silencieusement.
 | `UserWarning: Trying to unpickle estimator from version X.Y when using version A.B` | Versions différentes — souvent OK si mineur identique, à vérifier en M5 |
 | `.joblib` > 100 Mo | Probablement `compress=0` ou `n_estimators` énorme |
 | `FileNotFoundError` en chargeant le `.joblib` dans le container Docker (M1-B2) | Path relatif vs absolu — utiliser `Path(__file__).parent / "model.joblib"` |
-| `KeyError: 'metrics_holdout'` au démarrage de l'API M1-B2 | `evaluate.py --update-meta` n'a pas été lancé en M1-B1 — relance-le, re-commit le json, re-pull en M1-B2 |
+| `KeyError: 'metrics_holdout'` au démarrage de l'API M1-B2 | `--update-meta` manquait à l'appel de la tâche 5 en M1-B1 — corrige-le dans ton repo M1-B1, re-commit le json, re-pull en M1-B2 |
 
 ## Pour aller plus loin
 
@@ -358,10 +363,10 @@ différente entre dump et load, ou jeu de features réordonné silencieusement.
 
 - [ ] J'ai persisté **le Pipeline complet** (pas juste le classifieur)
 - [ ] `train.py` a produit le `.json` avec `metrics_test_internal`
-- [ ] J'ai lancé `python src/evaluate.py --update-meta` **après** mon verdict final
+- [ ] J'ai lancé **une seule fois** `python src/evaluate.py --update-meta` (tâche 5), sur le modèle promu
 - [ ] Mon `.json` métadonnées contient les **5 clés obligatoires** : `model_version`, `created_at`, `sklearn_version`, `dataset_sha256`, `metrics_holdout` (toutes non-nulles)
 - [ ] Mon **contract test** (`contract_test.py`) passe tous les asserts dans un script séparé
-- [ ] Mon `.joblib` fait **moins de 10 Mo** (sinon `compress=3` à vérifier)
+- [ ] Mon `.joblib` fait quelques Mo (sinon `compress=3` à vérifier)
 - [ ] Mon `requirements.txt` est figé et co-localisé avec le repo
 - [ ] `git ls-files models/` liste bien le `.joblib` et le `.json` (committés dans `main`)
 - [ ] J'ai commité + taggé `v2.0.0` dans Git **après** `--update-meta` — prêt à être tiré en M1-B2

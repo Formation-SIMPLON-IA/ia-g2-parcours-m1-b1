@@ -60,7 +60,7 @@ Dernière vérification : 2026-06-10
 - **scikit-learn — examples** : <https://github.com/scikit-learn/scikit-learn/tree/main/examples>
   - État : ✅ vérifié le 2026-05-18
 - **Repo template M1-B1** (Formation-SIMPLON-IA) : <https://github.com/Formation-SIMPLON-IA/ia-g2-parcours-m1-b1>
-  - Accès via *« Use this template »* — crée ton repo perso `M1-B1-scoring-<prénom>`
+  - Accès via *« Use this template »* — crée ton repo perso `M1-B1-scoring-<prenom>`
   - État : ✅ accessible via le bouton « Use this template »
 
 ## Livres (bibliothèque interne formatrice, non-publics)

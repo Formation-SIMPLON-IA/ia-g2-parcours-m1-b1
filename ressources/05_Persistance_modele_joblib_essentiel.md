@@ -79,8 +79,8 @@ complet que l'API consomme — pas juste le `.joblib`.
 
 ### Métadonnées obligatoires en M1-B1 (contrat minimum)
 
-Pour qu'un livrable soit accepté en M1-B1, **les 5 clés suivantes sont
-obligatoires** dans le `.json` adjacent — pas plus, pas moins :
+Pour qu'un livrable soit accepté en M1-B1, **au moins ces 5 clés
+sont obligatoires** dans le `.json` adjacent :
 
 | Clé | Type | Pourquoi obligatoire ? |
 |---|---|---|
@@ -185,7 +185,7 @@ def persist_model(
 
 def contract_test_model(
     model_path: Path,
-    X_sample,                       # noqa: N803 — convention ML pour la matrice de features
+    x_sample,                       # DataFrame d'au moins 3 lignes
     expected_classes: set[int] | None = None,
     expected_first_proba: list[float] | None = None,
 ) -> None:
@@ -200,8 +200,8 @@ def contract_test_model(
     """
     pipeline = joblib.load(model_path)
 
-    prediction = pipeline.predict(X_sample.head(3))
-    proba = pipeline.predict_proba(X_sample.head(3))
+    prediction = pipeline.predict(x_sample.head(3))
+    proba = pipeline.predict_proba(x_sample.head(3))
 
     assert prediction.shape == (3,), f"shape predict={prediction.shape}, attendu (3,)"
     assert proba.shape == (3, 2), f"shape predict_proba={proba.shape}, attendu (3, 2)"
@@ -236,7 +236,7 @@ n'arrivent **pas en même temps** :
 
 | Clé | Quand l'écrire ? | Source | Outil |
 |---|---|---|---|
-| `metrics_test_internal` | À chaque entraînement (run de comparaison) | Split interne train/test du jeu d'entraînement (cross-validation ou hold-out 80/20 du `lending_club_train.csv`) | `python src/train.py` |
+| `metrics_test_internal` | À chaque entraînement (run de comparaison) | Split interne train/test du jeu d'entraînement (découpage 80/20 du `lending_club_train.csv`, le seul utilisé) | `python src/train.py` |
 | `metrics_holdout` | **Une seule fois**, à la toute fin, sur le verdict | Le `lending_club_holdout.csv` scellé, **jamais vu pendant la sélection** | `python src/evaluate.py --update-meta` |
 
 **Pourquoi cette gymnastique ?** Si tu écris `metrics_holdout` à chaque
@@ -267,10 +267,8 @@ sera servi par `/info` en M1-B2.
 
 > ⚠️ **À ne pas oublier** : sans `--update-meta` dans l'appel unique de la
 > tâche 5, ton json final n'aura pas `metrics_holdout` et **M1-B2 cassera** au
-> runtime (`KeyError` dans `/info`). Si tu vois ce symptôme en M1-B2, c'est que
-> cet appel n'a pas écrit la clé (le message d'erreur le dit) : corrige la
-> cause dans ton repo M1-B1, relance-le une fois sur le même modèle et
-> re-pousse le json mis à jour.
+> runtime (`KeyError` dans `/info`). Vérifie donc que la commande est bien
+> lancée avec `--update-meta` avant de la lancer.
 
 ### Format de livraison final attendu
 
@@ -294,19 +292,20 @@ incomplet). Voilà ce qui rentre dans la pipeline M5.
 À partir de ton meilleur modèle (`exp_002` ou suivant), déjà promu à la fin
 de la tâche 4 :
 
-1. **Vérifie le Pipeline persisté** par `src/train.py` (`persist_model(...)`
-   ci-dessus montre le même geste) : `models/pyrenex_risk_v2.joblib` existe,
+1. **Vérifie le Pipeline persisté** par `src/train.py` (la fonction
+   `persist_model` ci-dessus est un exemple indépendant du repo, pas le code de
+   `train.py`) : `models/pyrenex_risk_v2.joblib` existe,
    `joblib.load` rend un `Pipeline`, et sa taille est de quelques Mo
    (`compress=3`).
 2. **Lance le contract test** dans un script séparé (`contract_test.py`) —
-   **pas dans ton notebook**. Utilise `contract_test_model(...)` ci-dessus
-   en lui passant `expected_first_proba` capturé depuis ton notebook
+   **pas dans ton notebook**. `contract_test_model` existe déjà dans
+   `contract_test.py` (même nom de paramètre `x_sample`) : complète son appel en lui passant `expected_first_proba` capturé depuis ton notebook
    d'entraînement. Tous les `assert` doivent passer — c'est ce qui prouve
    que ton `.joblib` est **livrable**, pas juste rechargeable.
 3. **Ouvre le `.json`** et vérifie que toutes les clés sont remplies. Aucune
    valeur ne doit être `null` (sauf si justifié).
 4. **Vérifie `metrics_holdout`**, écrite par l'appel unique de la tâche 5
-   (`python src/evaluate.py --update-meta`, à ne pas relancer). Ré-ouvre le
+   (`python src/evaluate.py --update-meta`). Ré-ouvre le
    `.json` : les **5 clés obligatoires** sont toutes là, dont
    `metrics_holdout` non vide. Si une clé manque, ton M1-B2 cassera.
 5. **Commit dans Git, dans `main`**, les 2 fichiers (`.joblib` + `.json`
@@ -350,7 +349,7 @@ différente entre dump et load, ou jeu de features réordonné silencieusement.
 | `UserWarning: Trying to unpickle estimator from version X.Y when using version A.B` | Versions différentes — souvent OK si mineur identique, à vérifier en M5 |
 | `.joblib` > 100 Mo | Probablement `compress=0` ou `n_estimators` énorme |
 | `FileNotFoundError` en chargeant le `.joblib` dans le container Docker (M1-B2) | Path relatif vs absolu — utiliser `Path(__file__).parent / "model.joblib"` |
-| `KeyError: 'metrics_holdout'` au démarrage de l'API M1-B2 | `--update-meta` manquait à l'appel de la tâche 5 en M1-B1 — corrige-le dans ton repo M1-B1, re-commit le json, re-pull en M1-B2 |
+| `KeyError: 'metrics_holdout'` au démarrage de l'API M1-B2 | `--update-meta` manquait à l'appel de la tâche 5 en M1-B1 — écris à la formatrice avant de relancer quoi que ce soit (le holdout n'est évalué qu'une fois), puis re-commit le json dans ton repo M1-B1 et re-pull en M1-B2 |
 
 ## Pour aller plus loin
 

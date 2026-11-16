@@ -1,7 +1,7 @@
 # Métriques de classification déséquilibrée — Mini-cours
 
 > Brief associé : M1-B1
-> Durée de lecture + pratique : ~30 min
+> Lecture juste-à-temps : va à la section utile.
 > Pré-requis : split réalisé, modèle entraîné capable de `predict` + `predict_proba`.
 
 ## Pourquoi cette techno ?
@@ -90,9 +90,8 @@ weighted avg       0.80      0.82      0.81      2000   ← moyenne pondérée p
 ### Le piège du seuil par défaut (0.5)
 
 `model.predict()` applique implicitement un seuil de 0.5 sur la probabilité.
-**Ce seuil n'est pas optimal** en déséquilibre. Pour Pyrenex, baisser le
-seuil à 0.3 peut faire chuter la précision mais explose le recall sur les
-défauts — souvent ce que le métier veut. **À discuter dans ton verdict.**
+Changer ce seuil déplace l'équilibre entre précision et rappel sur les
+défauts. Tu peux garder le seuil par défaut (0,5). Si tu en choisis un autre, c'est facultatif et non évalué, et tu le choisis sur le test interne, jamais sur le holdout. Nomme-le dans ton verdict.
 
 > ⚠️ **Anti-magie ROC-AUC** : un ROC-AUC élevé (0.85, 0.90) **ne garantit
 > pas** un modèle exploitable. Il dit seulement que le modèle sait *ordonner*

@@ -42,7 +42,7 @@ multi-équipes apparaît.
 ## Concepts clés
 
 - **Un run** = un entraînement complet avec une config précise. Toujours
-  un **nom** (`exp_001_rf_default`), une **date**, des **métriques**, une
+  un **nom** (`exp_001_rf_default`), une **date** (facultative), des **métriques**, une
   **décision** (retenu / écarté).
 - **Reproductible** = mêmes hyperparams + split + seed → score stable à
   10⁻³ près. Sans ça, le run ne compte pas (règle d'or n°1).
@@ -78,14 +78,10 @@ multi-équipes apparaît.
 
 ## exp_XXX — <nom court explicite>
 
-- **Date** : YYYY-MM-DD HH:MM
-- **Modèle** : <Classe sklearn> (sklearn x.y.z)
-- **Dataset** : <fichier> (sha256 <hash court>), n=<nb lignes>
-- **Split** : test_size=..., stratify=..., random_state=42
+- **Date** (facultative) : YYYY-MM-DD HH:MM
+- **Configuration** : <nom de la config passée à `--config`>
 - **Hyperparamètres** : <liste exhaustive et copiable>
-- **Pré-traitement** : <transformations + où elles sont `fit`>
-- **Métriques (test interne)** : F1 macro, F1 minoritaire, ROC-AUC, recall minoritaire
-- **Temps d'entraînement** : X.X s
+- **Test interne** : F1 macro = ..., ROC-AUC = ... (ce que `train.py` affiche)
 - **Verdict** : ✅ retenu / ⛔ écarté — <raison courte argumentée>
 ````
 
@@ -99,41 +95,34 @@ multi-équipes apparaît.
 ```markdown
 # Expériences — M1-B1 Pyrenex Crédit (Lending Club)
 
+> Valeurs inventées, pour illustrer le format.
+
 ## exp_001 — RF par défaut
 
-- **Date** : 2025-01-15 11:20
-- **Modèle** : RandomForestClassifier (sklearn 1.5.1)
-- **Dataset** : lending_club_train.csv (sha256 a3f9...), n=24000
-- **Split** : test_size=0.2, stratify=y, random_state=42
+- **Date** (facultative) : 2025-01-15 11:20
+- **Configuration** : default
 - **Hyperparamètres** : tous par défaut, `n_jobs=-1`, `random_state=42`
-- **Pré-traitement** : OneHotEncoder, StandardScaler (pipeline scikit-learn)
-- **Métriques (test interne)** :
+- **Test interne** :
   - F1 macro : 0.602
-  - F1 défaut : 0.182
   - ROC-AUC : 0.703
-  - Recall défaut : 0.142
-- **Temps d'entraînement** : 12.4 s
-- **Verdict** : ⛔ écarté — F1 défaut trop bas, modèle qui prédit majoritairement la classe 0.
+- **Verdict** : ⛔ écarté — F1 macro et ROC-AUC plus bas que exp_002.
 
 ## exp_002 — RF balanced
 
-- **Date** : 2025-01-15 14:05
-- **Modèle** : RandomForestClassifier
+> Valeurs inventées, pour illustrer le format.
+
+- **Date** (facultative) : 2025-01-15 14:05
+- **Configuration** : balanced
 - **Hyperparamètres** : `n_estimators=200`, `max_depth=10`, `class_weight='balanced'`,
   `min_samples_leaf=10`, `n_jobs=-1`, `random_state=42`
-- **Pré-traitement** : idem exp_001
-- **Métriques (test interne)** :
+- **Test interne** :
   - F1 macro : 0.706
-  - F1 défaut : 0.491
   - ROC-AUC : 0.741
-  - Recall défaut : 0.612
-- **Temps d'entraînement** : 38.1 s
-- **Verdict** : ✅ retenu — recall défaut multiplié par 4 vs exp_001, F1 macro
-  +10 pts, au prix de précision défaut 0.38 → 0.41. Trade-off explicité au client.
+- **Verdict** : ✅ retenu — F1 macro +0.10 et ROC-AUC +0.04 vs exp_001, avec `class_weight='balanced'`.
 
 ## Évaluation finale sur holdout (modèle retenu, remplie une seule fois en tâche 5)
 
-- **Métriques** : F1 macro, ROC-AUC, matrice de confusion (sortie de `python src/evaluate.py --update-meta`)
+- Copie toute la sortie console de cette commande dans la section « holdout » de `experiments.md` : tu ne la relanceras pas, et c'est là que se trouvent la précision de la classe défaut et le rapport de classification.
 ```
 
 → Te suffit. Diff GitHub propre, lisible en 30 secondes.
@@ -184,14 +173,14 @@ Puis `mlflow ui` lance la UI web sur `http://localhost:5000`.
    en équipe : tu préfères quoi pour ton contexte (seul·e ou en équipe) ?
 
 **Solution attendue (point 3)** : un verdict de la forme
-*« retenu — meilleur F1 macro de la session, recall défaut acceptable
-(>0.60), trade-off précision défaut justifié pour le métier crédit »*.
+*« retenu — meilleur F1 macro et meilleur ROC-AUC des deux runs, grâce à
+`class_weight='balanced'` »*.
 
 ## Pièges fréquents
 
 | Piège | Conséquence |
 |---|---|
-| Pas de date sur les runs | Impossible de reconstituer l'ordre de la démarche |
+| Runs sans numérotation `exp_NNN` ni date (la date est facultative) | Ordre de la démarche difficile à reconstituer |
 | Hyperparams listés sans valeurs (juste `n_estimators=...`) | Run non reproductible |
 | Métriques arrondies à 1 décimale | Comparaisons fines impossibles |
 | Pas de verdict par run | Le lecteur ne sait pas pourquoi tel modèle est retenu |
@@ -218,7 +207,7 @@ Puis `mlflow ui` lance la UI web sur `http://localhost:5000`.
 ## Vérification (checklist apprenant)
 
 - [ ] Mon `experiments.md` contient **au moins 2 runs** documentés
-  - [ ] Chaque run a : modèle, hyperparams, score sur le test interne, temps d'entraînement, verdict d'une ligne
+  - [ ] Chaque run a : configuration, hyperparamètres, F1 macro et ROC-AUC sur le test interne, verdict d'une ligne
   - [ ] Mes hyperparams sont copiables-collables pour reproduire le run
   - [ ] Aucun score holdout dans les blocs `exp_NNN` ; la section finale « holdout » n'est remplie qu'une fois, en tâche 5
   - [ ] J'ai commité `experiments.md` dans Git avec un message explicite

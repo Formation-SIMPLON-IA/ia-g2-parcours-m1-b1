@@ -1,7 +1,7 @@
 # Pandas + scikit-learn split — Mini-cours
 
 > Brief associé : M1-B1
-> Durée de lecture + pratique : ~30 min
+> Lecture juste-à-temps : va à la section utile.
 > Pré-requis : Python 3.11+, pandas, scikit-learn, environnement virtuel actif.
 
 > 🧭 **Ce qu'on attend réellement de toi en M1-B1**
@@ -75,7 +75,7 @@ non-reproductibilité, mauvaise interprétation des modalités.
 ### Différence `test_split` vs `holdout` — souvent confondu
 
 ```text
-lending_club_train.csv         ← tu travailles dessus toute la journée
+lending_club_train.csv         ← tu travailles dessus pour tout le brief
        │
        ├── train_test_split(stratify=y)
        │       ├── X_train, y_train   ← pour fit()
@@ -170,14 +170,7 @@ particulièrement visible si le déséquilibre est marqué (Lending Club : ~80/2
 | Score test irréaliste (> 0.99) | Fuite de données : variable corrélée à la cible dans `X` |
 | `MemoryError` à l'EDA | CSV trop gros, charger en `chunks` ou passer en Parquet (M2) |
 
-> 🔜 **Cap vers M2** — En M1, tes transformations restent **manuelles** dans
-> le notebook : tu écris à la main un `fit_transform` sur train puis un
-> `transform` sur test. C'est volontairement explicite pour que tu voies
-> **où** ça se joue. En **M2**, tu automatiseras cette chaîne avec
-> `sklearn.pipeline.Pipeline` (et `ColumnTransformer`), qui enferment la
-> séparation train/test par construction et rendent la fuite de données
-> **structurellement impossible**. Garde ça en tête — ce que tu fais à la
-> main aujourd'hui prépare le terrain à un outillage plus carré dans 7 jours.
+> Dans ce brief, le prétraitement est déjà fourni dans `src/preprocess.py` sous forme de `ColumnTransformer`, et `train.py` enregistre le pipeline complet.
 
 ## Pour aller plus loin
 

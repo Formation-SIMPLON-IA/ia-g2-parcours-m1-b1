@@ -77,9 +77,9 @@ Les durées et le détail de chaque tâche sont dans l'énoncé Simplonline.
 |---|---|---|
 | 1 | Cloner et comprendre la baseline [`pyrenex-risk-v1`](https://github.com/Formation-SIMPLON-IA/pyrenex-risk-v1) (lecture seule) | — |
 | 2 | EDA du nouveau dataset (3 visualisations + 1 paragraphe) | [`01`](./ressources/01_Pandas_Sklearn_split_essentiel.md) |
-| 3 | Préparation et split stratifié, `random_state=42`. Le holdout reste intact. | [`01`](./ressources/01_Pandas_Sklearn_split_essentiel.md) |
+| 3 | Dans `src/preprocess.py`, remplis les listes `NUMERIC_FEATURES` et `CATEGORICAL_FEATURES` : le reste du prétraitement est fourni. Split stratifié, `random_state=42`. Le holdout reste intact. | [`01`](./ressources/01_Pandas_Sklearn_split_essentiel.md) |
 | 4 | Baseline triviale (`DummyClassifier`), puis au moins 2 jeux d'hyperparamètres (`python src/train.py --config <nom>`), tracés dans `experiments.md`. Fin de tâche 4 : promotion du modèle retenu (`cp models/pyrenex_risk_v2_<config>.joblib models/pyrenex_risk_v2.joblib`, idem pour le `.json`). Aucun score holdout dans les blocs `exp_NNN` ; la section finale « holdout » de `experiments.md` est remplie une seule fois, en tâche 5. | [`02`](./ressources/02_Metrics_classif_desequilibree_essentiel.md), [`03`](./ressources/03_RandomForest_hyperparams_essentiel.md), [`04`](./ressources/04_Tracage_experiments_md_essentiel.md) |
-| 5 | Un seul appel : `python src/evaluate.py --update-meta` (évaluation sur le holdout, une seule fois), puis `verdict.md`. Si tu choisis un seuil, choisis-le sur le test interne, jamais sur le holdout. | [`02`](./ressources/02_Metrics_classif_desequilibree_essentiel.md) |
+| 5 | Un seul appel : `python src/evaluate.py --update-meta` (évaluation sur le holdout, une seule fois). Copie toute la sortie console de cette commande dans la section « holdout » de `experiments.md` : tu ne la relanceras pas, et c'est là que se trouvent la précision de la classe défaut et le rapport de classification. Puis `verdict.md`. Tu peux garder le seuil par défaut (0,5). Si tu en choisis un autre, c'est facultatif et non évalué, et tu le choisis sur le test interne, jamais sur le holdout. | [`02`](./ressources/02_Metrics_classif_desequilibree_essentiel.md) |
 | 6 | Commit du `.joblib` + `.json` **dans `main`**, contract test, README, tag `v2.0.0` | [`05`](./ressources/05_Persistance_modele_joblib_essentiel.md) |
 
 Ordre de mobilisation détaillé : [`ressources/README.md`](./ressources/README.md).
@@ -107,7 +107,7 @@ Tu les obtiens sans travail supplémentaire.
 - [ ] `python contract_test.py` passe
 - [ ] `experiments.md` : au moins 2 runs ; aucun score holdout dans les blocs `exp_NNN`, section finale « holdout » remplie une seule fois
 - [ ] `verdict.md` : 1 page max, recommandation tranchée, seuil nommé
-- [ ] Les 3 preuves sont collées dans ce README, avec les commandes pour reproduire l'entraînement (3 lignes max : environnement virtuel, `pip install -r requirements.txt`, `python src/train.py --config <config retenue>`)
+- [ ] Les 3 preuves sont collées dans ce README, avec les commandes pour reproduire l'entraînement (3 lignes max : environnement virtuel, `pip install -r requirements.txt`, `python src/train.py --config <config retenue>` ; cette dernière régénère le fichier candidat, le modèle livré est sa copie promue par `cp`)
 - [ ] Au moins 3 commits `type(scope): description`, tag `v2.0.0` poussé (`git push --tags`)
 - [ ] Lien du repo déposé sur Simplonline
 

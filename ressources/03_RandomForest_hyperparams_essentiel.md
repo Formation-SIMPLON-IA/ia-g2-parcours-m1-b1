@@ -1,7 +1,7 @@
 # RandomForest — Hyperparamètres clés — Mini-cours
 
 > Brief associé : M1-B1
-> Durée de lecture + pratique : ~25 min
+> Lecture juste-à-temps : va à la section utile.
 > Pré-requis : modèle compris en haut niveau (qu'est-ce qu'un arbre de décision), split réalisé.
 
 ## Pourquoi cette techno ?
@@ -86,29 +86,26 @@ RandomForestClassifier(class_weight={0: 1, 1: 3}, random_state=42)
 
 **Trade-off** : `balanced` augmente le **recall** sur les défauts (on
 détecte plus de mauvais payeurs) au prix d'une **chute de précision**
-(plus de fausses alertes). C'est souvent ce que le métier veut. À
-**discuter explicitement** dans le `verdict.md`.
+(plus de fausses alertes). À **discuter explicitement** dans le
+`verdict.md`.
 
 ## Exemple minimal qui tourne
 
 ```python
 # example_rf.py — versions testées : python 3.11+, scikit-learn 1.5+
+# Exemple indépendant du repo : X_train, y_train, X_test, y_test sont supposés déjà préparés.
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import f1_score, roc_auc_score
-import time
 
 
 def train_rf(X_train, y_train, X_test, y_test, params: dict) -> dict:
     model = RandomForestClassifier(random_state=42, n_jobs=-1, **params)
-    t0 = time.time()
     model.fit(X_train, y_train)
-    fit_time = time.time() - t0
 
     y_proba = model.predict_proba(X_test)[:, 1]
     return {
         "model": model,
         "params": params,
-        "fit_time_sec": round(fit_time, 2),
         "f1_macro": f1_score(y_test, model.predict(X_test), average="macro"),
         "roc_auc": roc_auc_score(y_test, y_proba),
     }
@@ -124,7 +121,7 @@ result_b = train_rf(
 )
 
 for name, r in [("Défaut", result_a), ("Tuné B", result_b)]:
-    print(f"{name:8} | F1 macro = {r['f1_macro']:.3f} | ROC-AUC = {r['roc_auc']:.3f} | {r['fit_time_sec']}s")
+    print(f"{name:8} | F1 macro = {r['f1_macro']:.3f} | ROC-AUC = {r['roc_auc']:.3f}")
 ```
 
 Tu obtiens un mini-benchmark prêt à coller dans ton `experiments.md`.
@@ -137,7 +134,7 @@ Tu obtiens un mini-benchmark prêt à coller dans ton `experiments.md`.
    F1 macro, ROC-AUC, et le **rappel sur la classe défaut** (`classification_report`).
 2. Entraîne un deuxième modèle avec **`class_weight='balanced'`** + reste
    inchangé. Compare le rappel défaut.
-3. Entraîne un troisième modèle avec **`n_estimators=300`, `max_depth=8`,
+3. **Facultatif, hors `train.py`, dans le notebook** : entraîne un troisième modèle avec **`n_estimators=300`, `max_depth=8`,
    `min_samples_leaf=10`, `class_weight='balanced'`**. Compare.
 4. Plot `model.feature_importances_` pour ton meilleur modèle (top-15
    features). Que comprends-tu ?
@@ -160,7 +157,7 @@ défaut** doit baisser. C'est le trade-off déséquilibre.
 | Oublier `random_state` | Résultats variables, comparaisons impossibles |
 | Oublier `n_jobs=-1` | Entraînement 4-8× plus lent |
 | Comparer des modèles avec des splits différents | Comparaison invalide — toujours fixer le split |
-| Toucher au test set pour ajuster les hyperparamètres | Fuite — utiliser cross-validation sur train, holdout final |
+| Toucher au holdout pour ajuster les hyperparamètres | Fuite — compare tes essais sur le test interne, garde le holdout pour l'évaluation finale (la validation croisée est vue plus tard) |
 
 ### Symptôme → cause probable
 

@@ -1,8 +1,9 @@
 # Expériences — M1-B1 Pyrenex Crédit (Lending Club)
 
 > Trace tes runs au fur et à mesure. Format : un bloc par run, avec
-> modèle, hyperparamètres, score sur le **test interne uniquement**, temps
-> d'entraînement, verdict d'une ligne (la date est facultative).
+> configuration, hyperparamètres, F1 macro et ROC-AUC sur le **test interne
+> uniquement** (ce que `train.py` affiche), verdict d'une ligne (la date est
+> facultative).
 > Commit à chaque run final (pas à chaque essai jetable).
 >
 > ⚠️ **Règle d'or — comparabilité.** Aucun score holdout dans les blocs `exp_NNN` ; la section finale « holdout » de `experiments.md` est remplie une seule fois, en tâche 5. Cf. mini-cours 04.
@@ -11,30 +12,24 @@
 
 ## exp_001 — RF par défaut
 
-- **Date** : YYYY-MM-DD HH:MM
-- **Modèle** : RandomForestClassifier (sklearn X.Y.Z)
-- **Dataset** : lending_club_train.csv (sha256 …), n=…
-- **Split** : test_size=0.2, stratify=y, random_state=42
+- **Date** (facultative) : YYYY-MM-DD HH:MM
+- **Configuration** : default
 - **Hyperparamètres** : tous par défaut, `n_jobs=-1`, `random_state=42`
-- **Pré-traitement** : OneHotEncoder + StandardScaler (Pipeline scikit-learn)
-- **Métriques (test interne)** :
+- **Test interne** :
   - F1 macro : …
-  - F1 défaut : …
   - ROC-AUC : …
-  - Recall défaut : …
-- **Temps d'entraînement** : … s
 - **Verdict** : …
 
 ---
 
 ## exp_002 — RF balanced (TODO — remplis avec ta config)
 
-- **Date** :
-- **Modèle** :
+- **Date** (facultative) :
+- **Configuration** :
 - **Hyperparamètres** :
-- **Pré-traitement** :
-- **Métriques (test interne)** :
-- **Temps d'entraînement** :
+- **Test interne** :
+  - F1 macro :
+  - ROC-AUC :
 - **Verdict** :
 
 ---
@@ -50,6 +45,13 @@
 > **À remplir une seule fois**, à la tâche 5 du brief, avec la sortie de
 > l'appel unique `python src/evaluate.py --update-meta`, **après** avoir
 > choisi et promu ton modèle retenu parmi les `exp_NNN` ci-dessus.
+> Copie toute la sortie console de cette commande dans la section « holdout » de `experiments.md` : tu ne la relanceras pas, et c'est là que se trouvent la précision de la classe défaut et le rapport de classification.
+
+### Sortie console complète de `python src/evaluate.py --update-meta`
+
+```text
+(colle ici)
+```
 
 - **Date** : YYYY-MM-DD HH:MM
 - **Expérience retenue** : exp_NNN

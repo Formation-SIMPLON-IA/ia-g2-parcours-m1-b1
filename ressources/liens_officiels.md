@@ -1,6 +1,6 @@
 # Liens officiels — M1-B1
 
-Dernière vérification : 2026-06-10
+Dernière vérification : 2026-05-25 (date de la plus récente des entrées ci-dessous)
 
 ## Documentation officielle
 
@@ -62,9 +62,3 @@ Dernière vérification : 2026-06-10
 - **Repo template M1-B1** (Formation-SIMPLON-IA) : <https://github.com/Formation-SIMPLON-IA/ia-g2-parcours-m1-b1>
   - Accès via *« Use this template »* — crée ton repo perso `M1-B1-scoring-<prenom>`
   - État : ✅ accessible via le bouton « Use this template »
-
-## Livres (bibliothèque interne formatrice, non-publics)
-
-- **Aurélien Géron — *Machine Learning avec scikit-Learn* (3ᵉ éd.)** :
-  ch. 2 *End-to-end ML project*, ch. 3 *Classification*, ch. 7 *Ensembles*.
-  Disponible en bibliothèque FastIA.

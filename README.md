@@ -64,7 +64,7 @@ M1-B1-scoring-<prenom>/
 ├── models/                              # pyrenex_risk_v2.joblib + .json : à COMMITTER (candidats intermédiaires `_<config>` : non commités)
 │   └── .gitkeep
 ├── ressources/                          # 📚 mini-cours d'appui (lecture juste-à-temps)
-├── contract_test.py                     # à compléter — valide shapes/classes/probas du .joblib
+├── contract_test.py                     # à compléter — contrat du .joblib + robustesse entrée brute + anti-fuite
 ├── experiments.md                       # à compléter run par run
 ├── verdict.md                           # à rédiger à la tâche 5
 ├── requirements.txt
@@ -99,7 +99,7 @@ Colle-les dans cette section de ton README, une fois ton modèle final committé
 Tu les obtiens sans travail supplémentaire.
 
 1. **Tableau de métriques** : baseline 2017 (test 2017, chiffres de son README) contre ton modèle v2 (holdout), le même que dans `verdict.md`. Les deux jeux diffèrent : la comparaison est indicative. « n.d. » si une métrique n'est pas dans le README baseline.
-2. **Sortie de `python contract_test.py`** (la ligne « Contract test OK »).
+2. **Sortie complète de `python contract_test.py`** : les 3 lignes « Contract test OK », « Robustesse OK », « Anti-fuite OK ». Dessous, une phrase par vérification : que protège `check_raw_input_robustness` ? que protège `check_no_leakage` ?
 3. **Taille et sha256 du modèle committé** :
    ```bash
    python -c "import hashlib, pathlib; p = pathlib.Path('models/pyrenex_risk_v2.joblib'); print(p.stat().st_size, hashlib.sha256(p.read_bytes()).hexdigest())"
@@ -111,7 +111,7 @@ Tu les obtiens sans travail supplémentaire.
 
 - [ ] Tout est dans `main` (seul `main` est corrigé)
 - [ ] `models/pyrenex_risk_v2.joblib` et `models/pyrenex_risk_v2.json` sont committés (`git ls-files models/`)
-- [ ] `python contract_test.py` passe
+- [ ] `python contract_test.py` passe en entier (contrat, robustesse, anti-fuite)
 - [ ] `experiments.md` : au moins 2 runs ; aucun score holdout dans les blocs `exp_NNN`, section finale « holdout » remplie une seule fois
 - [ ] `verdict.md` : 1 page max, recommandation tranchée, seuil nommé
 - [ ] Les 3 preuves sont collées dans ce README, avec les commandes pour reproduire l'entraînement (3 lignes max : environnement virtuel, `pip install -r requirements.txt`, `python src/train.py --config <config retenue>` ; cette dernière régénère le fichier candidat, le modèle livré est sa copie promue par `cp`)

@@ -302,6 +302,14 @@ de la tâche 4 :
    `contract_test.py` (même nom de paramètre `x_sample`) : complète son appel en lui passant `expected_first_proba` capturé depuis ton notebook
    d'entraînement. Tous les `assert` doivent passer — c'est ce qui prouve
    que ton `.joblib` est **livrable**, pas juste rechargeable.
+   Le script enchaîne deux vérifications fournies. `check_raw_input_robustness`
+   envoie des lignes « sales » (modalité jamais vue, valeur manquante, colonnes
+   dans le désordre) : c'est `handle_unknown="ignore"` et les `SimpleImputer`
+   **dans** le Pipeline qui les absorbent. `check_no_leakage` compare les
+   moyennes apprises par le `StandardScaler` à celles du train interne : si
+   tu avais fait un `fillna` ou un `fit_transform` sur tout le dataset avant
+   le split, le test interne aurait « vu » le train, et tes scores seraient
+   optimistes.
 3. **Ouvre le `.json`** et vérifie que toutes les clés sont remplies. Aucune
    valeur ne doit être `null` (sauf si justifié).
 4. **Vérifie `metrics_holdout`**, écrite par l'appel unique de la tâche 5

@@ -26,7 +26,7 @@ verdict. Écris « n.d. » si une métrique n'existe pas dans le README baseline
 
 **Configuration retenue** : (rappel des hyperparamètres principaux)
 
-**Seuil de décision utilisé** : … — Tu peux garder le seuil par défaut (0,5). Si tu en choisis un autre, c'est facultatif et non évalué, et tu le choisis sur le test interne, jamais sur le holdout.
+**Seuil de décision utilisé** : … — Garde ici le seuil par défaut (0,5) : tu choisiras ton seuil au challenge seuil de M1-B2.
 La précision de la classe défaut se lit dans la sortie console de
 `python src/evaluate.py --update-meta`, collée dans la section « holdout » de
 `experiments.md`.
@@ -81,3 +81,13 @@ ci-dessus (et sur le tableau des coûts si tu l'as rempli).
 ---
 
 *Signé : <prenom> <nom>, FastIA, le YYYY-MM-DD*
+
+---
+
+## Seuil
+
+> À remplir au challenge seuil de M1-B2 (tâche 8, énoncé dans le README du
+> repo M1-B2) : 5 lignes. Seuil retenu et pourquoi (coût 5:1), ce qu'il coûte
+> en refus, ce qu'a donné le holdout, ce que l'accuracy cache ici.
+
+…
